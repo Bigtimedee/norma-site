@@ -29,7 +29,6 @@ REQUIRED_ENV: dict[str, str] = {
     "TWITTER_ACCESS_TOKEN": "X/Twitter developer portal",
     "TWITTER_ACCESS_TOKEN_SECRET": "X/Twitter developer portal",
     "TWITTER_BEARER_TOKEN": "X/Twitter developer portal",
-    "ANTHROPIC_API_KEY": "console.anthropic.com/settings/keys",
 }
 
 # Optional configuration: absence degrades gracefully instead of blocking a run.
@@ -56,10 +55,7 @@ class Config:
     twitter_access_token_secret: str
     twitter_bearer_token: str
 
-    # Anthropic
-    anthropic_api_key: str
-
-    # The Odds API (https://the-odds-api.com) — optional; falls back to ESPN
+    # The Odds API (https://the-odds-api.com), optional; falls back to ESPN
     odds_api_key: Optional[str]
 
     # Optional: sport to focus on (default covers major US sports)
@@ -96,7 +92,6 @@ class Config:
             twitter_access_token=os.environ["TWITTER_ACCESS_TOKEN"],
             twitter_access_token_secret=os.environ["TWITTER_ACCESS_TOKEN_SECRET"],
             twitter_bearer_token=os.environ["TWITTER_BEARER_TOKEN"],
-            anthropic_api_key=os.environ["ANTHROPIC_API_KEY"],
             odds_api_key=os.environ.get("ODDS_API_KEY") or None,
             sport=os.environ.get("NORMA_SPORT", cls.sport),
         )

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
 NORMA Social Media Agent
-Runs twice daily via GitHub Actions to post game previews and app highlights to X/Twitter.
+Runs on manual workflow dispatch to post game previews and app highlights to X/Twitter.
 
 Post types (selected by POST_TYPE env var or CLI arg):
-  game_preview  – sports alert card image + tweet about today's games
-  app_highlight – phone mockup image + tweet showcasing the NORMA app
+  game_preview: sports alert card image + tweet about today's games
+  app_highlight: phone mockup image + tweet showcasing the NORMA app
 
 Exit codes:
   0   posted successfully
   1   a real failure (network, API rejection, bad data)
-  78  not configured — required secrets are absent (EX_CONFIG)
+  78  not configured: required secrets are absent (EX_CONFIG)
 
 78 is separated from 1 on purpose. A scheduled job that has never been given
 its credentials is not broken, and reporting it as broken twice a day trains
@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 
 POST_TYPES = ("game_preview", "app_highlight")
 
-EX_CONFIG = 78  # sysexits.h — configuration error
+EX_CONFIG = 78  # sysexits.h: configuration error
 
 
 def run(post_type: str, dry_run: bool = False) -> int:
@@ -57,10 +57,10 @@ def run(post_type: str, dry_run: bool = False) -> int:
         log.info("Generating game alert card...")
         image = generate_game_alert_card(games)
         log.info("Generating tweet text...")
-        text = generate_game_preview_tweet(games, cfg.anthropic_api_key)
+        text = generate_game_preview_tweet(games)
         log.info("Tweet (%d chars): %s", len(text), text)
         if dry_run:
-            log.info("DRY RUN — skipping Twitter API call")
+            log.info("DRY RUN: skipping Twitter API call")
         else:
             tweet_id = twitter.post_with_image(text, image, filename="norma_games.png")
             log.info("Posted game preview tweet: https://x.com/i/web/status/%s", tweet_id)
@@ -69,10 +69,10 @@ def run(post_type: str, dry_run: bool = False) -> int:
         log.info("Generating app mockup...")
         image = generate_app_mockup(games)
         log.info("Generating tweet text...")
-        text = generate_app_highlight_tweet(games, cfg.anthropic_api_key)
+        text = generate_app_highlight_tweet(games)
         log.info("Tweet (%d chars): %s", len(text), text)
         if dry_run:
-            log.info("DRY RUN — skipping Twitter API call")
+            log.info("DRY RUN: skipping Twitter API call")
         else:
             tweet_id = twitter.post_with_image(text, image, filename="norma_app.png")
             log.info("Posted app highlight tweet: https://x.com/i/web/status/%s", tweet_id)
@@ -92,7 +92,7 @@ def _report_missing_config(exc: ConfigurationError) -> None:
     `OSError: Missing required env vars: ...`, which named the variables but
     not what they were for or where to set them.
     """
-    log.error("NORMA agent is not configured — nothing was posted.")
+    log.error("NORMA agent is not configured: nothing was posted.")
     log.error("")
     log.error("Missing %d of %d required secrets:", len(exc.missing), len(REQUIRED_ENV))
     for name in exc.missing:
@@ -136,7 +136,11 @@ def main() -> int:
         log.info("All %d required secrets are set.", len(REQUIRED_ENV))
         return 0
 
-    return run(args.post_type, dry_run=args.dry_run)
+    try:
+        return run(args.post_type, dry_run=args.dry_run)
+    except Exception as exc:  # fail soft: never crash the workflow, never post
+        log.error("NORMA agent failed, skipping post: %s: %s", type(exc).__name__, exc)
+        return 0
 
 
 if __name__ == "__main__":

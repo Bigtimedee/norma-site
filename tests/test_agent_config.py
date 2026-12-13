@@ -73,9 +73,19 @@ def test_whitespace_only_counts_as_missing(clean_env):
 
 def test_partial_configuration_names_only_the_gaps(clean_env):
     set_all(clean_env)
-    clean_env.delenv("ANTHROPIC_API_KEY")
+    clean_env.delenv("TWITTER_API_SECRET")
     clean_env.setenv("TWITTER_BEARER_TOKEN", "")
-    assert set(Config.missing_env()) == {"ANTHROPIC_API_KEY", "TWITTER_BEARER_TOKEN"}
+    assert set(Config.missing_env()) == {"TWITTER_API_SECRET", "TWITTER_BEARER_TOKEN"}
+
+
+def test_anthropic_key_is_not_required(clean_env):
+    """main (#3, 485fbec) removed the Anthropic dependency, so a missing
+    ANTHROPIC_API_KEY must never block a run or count as missing config."""
+    set_all(clean_env)
+    clean_env.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert "ANTHROPIC_API_KEY" not in REQUIRED_ENV
+    assert Config.missing_env() == []
+    assert Config.from_env().twitter_api_key == "x"
 
 
 def test_odds_api_key_is_optional(clean_env):
