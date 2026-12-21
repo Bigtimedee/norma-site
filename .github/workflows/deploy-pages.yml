@@ -27,10 +27,24 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # Publish an explicit allowlist of public site files only. Internal docs/,
+      # tests/, agent/, scripts, and workflows must never reach GitHub Pages.
+      - name: Stage public site files
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          cp index.html privacy-policy.html terms-of-service.html .nojekyll _site/
+          for f in CNAME robots.txt sitemap.xml favicon.ico; do
+            if [ -f "$f" ]; then cp "$f" _site/; fi
+          done
+          echo "Staged files:"
+          find _site -type f | sort
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
