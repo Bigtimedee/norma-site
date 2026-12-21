@@ -22,10 +22,10 @@
   <h2>1. Data We Collect</h2>
   <ul>
     <li><strong>Account information:</strong> Email address, display name, and authentication credentials (via email/password, Sign in with Apple, or Google sign-in).</li>
-    <li><strong>Wager data:</strong> Wager descriptions, lines, odds, and sportsbook selections, as you enter them. Bet slip screenshot scanning is currently turned off: if you pick an image, it is not read or stored, and you are asked to enter the wager manually.</li>
+    <li><strong>Wager data:</strong> Wager descriptions, lines, odds, and sportsbook selections, whether you enter them yourself or import them by forwarding a confirmation email (see Section 4). Bet slip screenshot scanning is currently turned off: if you pick an image, it is not read or stored, and you are asked to enter the wager manually.</li>
     <li><strong>Preferences:</strong> Favorite teams, notification settings, quiet hours, and timezone.</li>
     <li><strong>Connections:</strong> Which streaming services and sportsbooks you indicate you use (no login credentials are stored for these services).</li>
-    <li><strong>Prediction market positions:</strong> If you connect Kalshi or Polymarket, your API credentials and position data.</li>
+    <li><strong>Prediction market positions:</strong> If you connect Kalshi, your Kalshi API Key ID and private key (used only to read your positions) and your position data. If you connect Polymarket, your public wallet address and position data. No Polymarket private key is requested.</li>
     <li><strong>Device information:</strong> Push notification token (Expo Push), device type, and app version.</li>
   </ul>
 
@@ -44,7 +44,8 @@
     <li><strong>ESPN:</strong> Live game scores (public API, no user data shared).</li>
     <li><strong>SportsDataIO:</strong> Game schedules and scores (no user data shared).</li>
     <li><strong>The Odds API:</strong> Betting odds from DraftKings, FanDuel, BetMGM (no user data shared).</li>
-    <li><strong>Kalshi / Polymarket:</strong> Prediction market data (user-provided API credentials, stored securely).</li>
+    <li><strong>Kalshi / Polymarket:</strong> Reading your prediction market positions, using the Kalshi API credentials or the Polymarket public wallet address you provide.</li>
+    <li><strong>Google (Gmail API):</strong> Hosting and reading the bets@getnorma.app inbox for forwarded bet confirmation emails (see Section 4).</li>
     <li><strong>Vercel:</strong> Hosting for getnorma.app and the advertiser portal.</li>
     <li><strong>Stripe:</strong> Payment processing for advertiser deposits (card details are entered on Stripe and never stored by NORMA).</li>
     <li><strong>Resend:</strong> Sending email to advertisers, such as campaign performance reports.</li>
@@ -52,26 +53,39 @@
     <li><strong>Expo Push Notifications:</strong> Delivering push notifications to your device.</li>
   </ul>
 
-  <h2>4. Data Retention</h2>
-  <p>We retain your data for as long as your account is active. You can delete your account at any time from the Profile tab, which permanently removes all your data from our systems.</p>
+  <h2>4. Forwarded Bet Confirmation Emails</h2>
+  <p>You can import wagers by forwarding sportsbook confirmation emails to bets@getnorma.app. That inbox is hosted on Google (Gmail), and we read new messages through the Gmail API. For each forwarded email we:</p>
+  <ul>
+    <li>Match the sender's email address to a NORMA account. If no account uses that address, no wager is created.</li>
+    <li>Read the subject and plain-text body to extract wager details (sportsbook, bet type, description, line, odds, stake, potential payout), save them as wagers on your account, and send you an in-app notification to review them.</li>
+    <li>Keep an import record (the Gmail message ID, the sender address, the detected sportsbook, the number of wagers created, and whether parsing succeeded) so the same email is not imported twice.</li>
+  </ul>
+  <p>We do not store the full email body in our database. Only forward emails you are comfortable sharing, and forward them from the email address on your NORMA account.</p>
 
-  <h2>5. Data Security</h2>
-  <p>Your data is protected by Supabase's row-level security policies, ensuring you can only access your own data. Authentication tokens are stored securely on-device using Expo SecureStore. API credentials for third-party services are protected by row-level security.</p>
+  <h2>5. Data Retention</h2>
+  <p>We retain your data for as long as your account is active. You can delete your account at any time from the Profile tab. This deletes your account, profile, wagers, alerts, follows, connections, preferences, prediction market positions, and in-app usage events. Some records are kept for a limited time after that:</p>
+  <ul>
+    <li>Records of sponsored messages delivered (impressions) are kept for up to 13 months for advertiser billing and reporting, then deleted.</li>
+    <li>Forwarded-email import records keep the sender address and import result for de-duplication; the link to your account is removed when the account is deleted.</li>
+  </ul>
 
-  <h2>6. Your Rights</h2>
+  <h2>6. Data Security</h2>
+  <p>Your data is protected by Supabase's row-level security policies, ensuring you can only access your own data. Authentication tokens are stored securely on-device using Expo SecureStore. Kalshi credentials are stored server-side and protected by row-level security.</p>
+
+  <h2>7. Your Rights</h2>
   <ul>
     <li><strong>Access:</strong> View your data in the app at any time.</li>
     <li><strong>Deletion:</strong> Delete your account and all associated data from the Profile tab.</li>
     <li><strong>Portability:</strong> Contact us to request an export of your data.</li>
   </ul>
 
-  <h2>7. Children's Privacy</h2>
+  <h2>8. Children's Privacy</h2>
   <p>NORMA is intended for users 18 years of age or older. We do not knowingly collect data from children under 18.</p>
 
-  <h2>8. Changes to This Policy</h2>
-  <p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated effective date.</p>
+  <h2>9. Changes to This Policy</h2>
+  <p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated "Last updated" date.</p>
 
-  <h2>9. Contact</h2>
+  <h2>10. Contact</h2>
   <p>For questions about this Privacy Policy, contact us at <a href="mailto:support@getnorma.app">support@getnorma.app</a>.</p>
 </body>
 </html>
